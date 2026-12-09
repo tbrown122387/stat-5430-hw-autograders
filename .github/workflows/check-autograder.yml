@@ -83,6 +83,7 @@ jobs:
             [ -d "$pdir" ] && [ -d "$fdir" ] || continue
             while IFS= read -r -d '' pf; do
               name=$(basename "$pf")
+              [ "$name" = ".gitkeep" ] && continue
               ff="$fdir/$name"
               if [ -f "$ff" ] && cmp -s "$pf" "$ff"; then
                 echo "::error file=$ff::byte-identical to $pf — the failing sample needs to actually be wrong (or at least empty), not a copy of the passing one, or the 'failing sample must NOT pass' check below can't do its job"
