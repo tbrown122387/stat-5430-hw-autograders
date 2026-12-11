@@ -47,8 +47,16 @@ and [`../../docs/autograder-checklist.md`](../../docs/autograder-checklist.md)
 for the project workflow and final checklist.
 
 When building the Python Gradescope archive manually from `Python/`, include
-the training files explicitly:
+the training files explicitly. `otter generate` requires bundled files to
+live in the working directory (it rejects `../`-relative paths), so copy
+them in first:
 
 ```bash
-otter generate -t tests -r requirements.txt -o autograder.zip ../X_train.txt ../y_train.txt
+cp ../X_train.txt ../y_train.txt .
+otter generate -t tests -r requirements.txt -o autograder.zip X_train.txt y_train.txt
+rm X_train.txt y_train.txt
 ```
+
+Without this step, `hw8.py`'s module-level `pd.read_csv("X_train.txt", ...)`
+call fails at import time on Gradescope, which crashes every test rather
+than just the ones that touch the data.
