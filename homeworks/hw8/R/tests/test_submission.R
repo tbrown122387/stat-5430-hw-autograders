@@ -55,13 +55,25 @@ test_that("dfList contains the four MID data frames (visible)", {
   expect_true(all(vapply(dfList, is.data.frame, logical(1))))
   expect_true(all(vapply(dfList, nrow, integer(1)) > 0L))
 
+  # The MID codebook uses -9 as a missing-value code, but the assignment
+  # doesn't say whether to recode it to NA, so accept either reading.
+  normalize_missing_codes <- function(df) {
+    df[] <- lapply(df, function(col) {
+      if (is.numeric(col)) col[col == -9] <- NA
+      col
+    })
+    df
+  }
+
   expected_files <- c("MIDA 5.0.csv", "MIDB 5.0.csv", "MIDI 5.0.csv", "MIDIP 5.0.csv")
   expected_tables <- lapply(expected_files, function(file) {
-    read.csv(testthat::test_path("..", file), stringsAsFactors = FALSE)
+    normalize_missing_codes(
+      read.csv(testthat::test_path("..", file), stringsAsFactors = FALSE)
+    )
   })
   has_expected_table <- vapply(expected_tables, function(expected) {
     any(vapply(dfList, function(actual) {
-      isTRUE(all.equal(actual, expected, check.attributes = FALSE))
+      isTRUE(all.equal(normalize_missing_codes(actual), expected, check.attributes = FALSE))
     }, logical(1)))
   }, logical(1))
   expect_true(all(has_expected_table))
